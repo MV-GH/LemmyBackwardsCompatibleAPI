@@ -7,10 +7,14 @@ import it.vercruysse.lemmyapi.LemmyApiClient
 import it.vercruysse.lemmyapi.LemmyAuth
 import it.vercruysse.lemmyapi.LemmyInstance
 import it.vercruysse.lemmyapi.LemmyVersion
+import it.vercruysse.lemmyapi.datatypes.CreateCommunityReport
 import it.vercruysse.lemmyapi.datatypes.HidePosts
+import it.vercruysse.lemmyapi.datatypes.ListCommentLikes
 import it.vercruysse.lemmyapi.datatypes.ListPersonHidden
 import it.vercruysse.lemmyapi.datatypes.ListPersonLiked
 import it.vercruysse.lemmyapi.datatypes.ListPersonRead
+import it.vercruysse.lemmyapi.datatypes.ListPostLikes
+import it.vercruysse.lemmyapi.datatypes.ResolveCommunityReport
 import it.vercruysse.lemmyapi.datatypes.UserBlockInstanceCommunitiesParams
 import it.vercruysse.lemmyapi.datatypes.UserBlockInstancePersonsParams
 import it.vercruysse.lemmyapi.exception.NotSupportedException
@@ -19,7 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FeatureFlagsConsistencyTest {
-    private val versions = listOf("0.18.5", "0.19.0", "0.19.3", "0.19.4", "0.19.6", "0.19.11", "1.0.0")
+    private val versions = listOf("0.18.5", "0.19.0", "0.19.2", "0.19.3", "0.19.4", "0.19.6", "0.19.11", "1.0.0")
 
     private val checks: List<Triple<String, (LemmyApiBaseController) -> Boolean, suspend LemmyApiBaseController.() -> Result<*>>> = listOf(
         Triple("instanceBlock", { it.FF.instanceBlock() }, { userBlockInstanceCommunities(UserBlockInstanceCommunitiesParams(1, true)) }),
@@ -28,6 +32,10 @@ class FeatureFlagsConsistencyTest {
         Triple("listPersonRead", { it.FF.listPersonReadHiddenLiked() }, { listPersonRead(ListPersonRead()) }),
         Triple("listPersonHidden", { it.FF.listPersonReadHiddenLiked() }, { listPersonHidden(ListPersonHidden()) }),
         Triple("listPersonLiked", { it.FF.listPersonReadHiddenLiked() }, { listPersonLiked(ListPersonLiked()) }),
+        Triple("listPostLikes", { it.FF.listVotes() }, { listPostLikes(ListPostLikes(1)) }),
+        Triple("listCommentLikes", { it.FF.listVotes() }, { listCommentLikes(ListCommentLikes(1)) }),
+        Triple("createCommunityReport", { it.FF.communityReports() }, { createCommunityReport(CreateCommunityReport(1, "reason")) }),
+        Triple("resolveCommunityReport", { it.FF.communityReports() }, { resolveCommunityReport(ResolveCommunityReport(1, true)) }),
     )
 
     @Test
