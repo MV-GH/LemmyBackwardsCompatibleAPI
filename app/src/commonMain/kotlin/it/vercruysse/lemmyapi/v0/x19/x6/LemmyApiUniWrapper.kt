@@ -434,21 +434,14 @@ internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instan
                     val commentsResp = api.listCommentReports(transformer.fromUniC(form).copy(page = page)).getOrThrow()
                     val privateMessagesResp = api.listPrivateMessageReports(transformer.fromUniPm(form).copy(page = page)).getOrThrow()
 
-                    val allReports = mutableListOf<it.vercruysse.lemmyapi.datatypes.ReportCombinedView>()
-
-                    allReports.addAll(
-                        postsResp.post_reports.map(transformer::toUni),
+                    PagedResponse(
+                        it.vercruysse.lemmyapi.utils.weaveReports(
+                            oldestFirst = form.unresolved_only == true,
+                            postsResp.post_reports.map(transformer::toUni),
+                            commentsResp.comment_reports.map(transformer::toUni),
+                            privateMessagesResp.private_message_reports.map(transformer::toUni),
+                        ),
                     )
-
-                    allReports.addAll(
-                        commentsResp.comment_reports.map(transformer::toUni),
-                    )
-
-                    allReports.addAll(
-                        privateMessagesResp.private_message_reports.map(transformer::toUni),
-                    )
-
-                    PagedResponse(allReports)
                 }
             }
         }

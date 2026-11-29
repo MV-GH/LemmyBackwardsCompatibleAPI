@@ -12,6 +12,7 @@ import it.vercruysse.lemmyapi.LemmyVersion
 import it.vercruysse.lemmyapi.datatypes.CommentReportView
 import it.vercruysse.lemmyapi.datatypes.ListReports
 import it.vercruysse.lemmyapi.datatypes.PostReportView
+import it.vercruysse.lemmyapi.datatypes.PrivateMessageReportView
 import it.vercruysse.lemmyapi.enums.ReportType
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -99,6 +100,49 @@ class LegacyReportFiltersTest {
                         }
                     }
                     assertEquals(if (type == ReportType.All) listOf(1L, 1L) else listOf(1L), postIds, "$version $type")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `all reports are woven by published date in the order of the legacy endpoints`() = runBlocking {
+        fun reports(d: SerialDescriptor, list: String, key: String, published: List<String>): JsonObject {
+            val view = d.element(list).getElementDescriptor(0)
+            val sample = sample(view) as JsonObject
+            return objectWith(
+                d,
+                list to JsonArray(
+                    published.map { sample + (key to JsonObject((sample.getValue(key) as JsonObject) + ("published" to JsonPrimitive(it)))) }.map(::JsonObject),
+                ),
+            )
+        }
+        for ((version, d) in versions) {
+            for (unresolvedOnly in listOf(false, true)) {
+                // 0.19 returns unresolved reports oldest first, everything else newest first
+                val oldestFirst = unresolvedOnly && version != "0.18.5"
+                fun ordered(vararg published: String) = if (oldestFirst) published.sorted() else published.sortedDescending()
+                val client = HttpClient(
+                    MockEngine { request ->
+                        // Mixed fraction lengths and zones check chronological comparison
+                        val body = when (request.url.encodedPath) {
+                            "/api/v3/post/report/list" -> reports(d.posts, "post_reports", "post_report", ordered("2024-01-01T00:00:05Z", "2024-01-01T00:00:01.5"))
+                            "/api/v3/comment/report/list" -> reports(d.comments, "comment_reports", "comment_report", ordered("2024-01-01T00:00:03.75+00:00"))
+                            "/api/v3/private_message/report/list" -> reports(d.privateMessages, "private_message_reports", "private_message_report", ordered("2024-01-01T00:00:06.123456Z", "2024-01-01T00:00:02Z"))
+                            else -> error("Unexpected request: ${request.url}")
+                        }
+                        respond(body.toString(), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                )
+                val apiClient = LemmyApiClient(client)
+                try {
+                    val api = apiClient.connectForVersion(LemmyInstance("lemmy.ml"), LemmyAuth.Bearer("token"), LemmyVersion(version)).getOrThrow()
+                    val result = api.listReports(ListReports(type_ = ReportType.All, unresolved_only = unresolvedOnly)).getOrThrow()
+                    val newestFirst = listOf(PrivateMessageReportView::class, PostReportView::class, CommentReportView::class, PrivateMessageReportView::class, PostReportView::class)
+                    assertEquals(if (oldestFirst) newestFirst.reversed() else newestFirst, result.items.map { it::class }, "$version unresolved_only=$unresolvedOnly")
+                } finally {
+                    apiClient.close()
+                    client.close()
                 }
             }
         }
