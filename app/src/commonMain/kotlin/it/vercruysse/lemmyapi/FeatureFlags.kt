@@ -42,6 +42,13 @@ class FeatureFlags(val version: LemmyVersion) {
     fun listPersonReadHiddenLiked(): Boolean = v1
 
     /**
+     * Community reports, feature added in 1.0
+     *
+     * Endpoint `createCommunityReport` + `resolveCommunityReport` and [it.vercruysse.lemmyapi.enums.ReportType.Communities]
+     */
+    fun communityReports(): Boolean = v1
+
+    /**
      * TOTP Rework Feature added in 0.19
      *
      * Endpoint `generateTotpSecret` + `updateTotpSecret`
@@ -67,8 +74,10 @@ class FeatureFlags(val version: LemmyVersion) {
 
     /**
      * List comment/post votes, feature added in 0.19.2
+     *
+     * Endpoint `listPostLikes` + `listCommentLikes`
      */
-    fun listAdminVotes(): Boolean = v0x19x2Plus
+    fun listVotes(): Boolean = v0x19x2Plus
 
     /**
      * List media for admin and user, feature added in 0.19.4
