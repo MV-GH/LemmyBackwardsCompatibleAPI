@@ -77,6 +77,19 @@ Use `connectForVersion(LemmyInstance(...), LemmyVersion(...))` when the server v
 implementation("it.vercruysse.lemmyapi:lemmy-api:VERSION")
 ```
 
+The library does not bundle a Ktor HTTP engine. If you use the no-argument `LemmyApiClient()` or `NodeInfoClient()`, add an [engine](https://ktor.io/docs/client-engines.html) for each platform you target, for example:
+
+```kts
+jvmMain.dependencies { implementation("io.ktor:ktor-client-okhttp:KTOR_VERSION") }
+androidMain.dependencies { implementation("io.ktor:ktor-client-okhttp:KTOR_VERSION") }
+appleMain.dependencies { implementation("io.ktor:ktor-client-darwin:KTOR_VERSION") }
+linuxMain.dependencies { implementation("io.ktor:ktor-client-cio:KTOR_VERSION") }
+mingwMain.dependencies { implementation("io.ktor:ktor-client-winhttp:KTOR_VERSION") }
+jsMain.dependencies { implementation("io.ktor:ktor-client-js:KTOR_VERSION") }
+```
+
+Without an engine, the no-argument constructors throw at runtime. If you pass your own `HttpClient` everywhere, you don't need an extra dependency.
+
 ## Architecture
 
 ```
