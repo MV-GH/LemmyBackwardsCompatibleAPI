@@ -7,6 +7,12 @@ All notable changes to this project are documented here.
 ### Breaking changes
 
 - No Ktor HTTP engine is bundled anymore; add one when using the no-argument `LemmyApiClient()` or `NodeInfoClient()`.
+- Request failures without a Lemmy error (error statuses, network failures) are now a `LemmyHttpException` wrapping the Ktor exception instead of the raw Ktor exception.
+- `LemmyBadRequestException.id` is renamed to `errorId`.
+
+### Added
+
+- `LemmyApiException`: common base of `LemmyBadRequestException`, `TokenRedactedException` and `LemmyHttpException`.
 
 ## [1.0.0-rc.6] - 2026-11-28
 

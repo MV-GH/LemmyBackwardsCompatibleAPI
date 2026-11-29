@@ -8,6 +8,7 @@ import io.ktor.http.*
 import it.vercruysse.lemmyapi.AuthProvider
 import it.vercruysse.lemmyapi.datatypes.DeleteImageParams
 import it.vercruysse.lemmyapi.datatypes.UploadImageResponse
+import it.vercruysse.lemmyapi.exception.withLemmyApiFailure
 import it.vercruysse.lemmyapi.utils.runCatchingPreservingCancellation
 import kotlinx.serialization.Serializable
 
@@ -40,7 +41,7 @@ internal class PictrsService(
             // Pre-v1 delete route needs the full relative pictrs delete path.
             delete_filename = "/pictrs/image/delete/${file.delete_token}/${file.file}",
         )
-    }
+    }.withLemmyApiFailure()
 
     /**
      * Delete an image from the server.
@@ -54,8 +55,8 @@ internal class PictrsService(
 
         client.get("$baseUrl/${form.filename.removePrefix("/")}") {
             currentAuth()?.let { cookie("jwt", it) }
-        }.body()
-    }
+        }.body<Unit>()
+    }.withLemmyApiFailure()
 
     private fun currentAuth(): String? = authProvider()
 

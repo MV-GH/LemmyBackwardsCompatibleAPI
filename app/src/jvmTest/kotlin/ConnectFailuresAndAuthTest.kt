@@ -14,6 +14,7 @@ import it.vercruysse.lemmyapi.VersionPolicy
 import it.vercruysse.lemmyapi.datatypes.Login
 import it.vercruysse.lemmyapi.exception.LemmyBadRequestException
 import it.vercruysse.lemmyapi.exception.LemmyConnectException
+import it.vercruysse.lemmyapi.exception.LemmyHttpException
 import it.vercruysse.lemmyapi.exception.TokenRedactedException
 import it.vercruysse.lemmyapi.redacting
 import kotlinx.coroutines.runBlocking
@@ -167,7 +168,23 @@ class ConnectFailuresAndAuthTest {
         val (http, client) = clientFor(mutableListOf()) { respond("gateway down", HttpStatusCode.BadGateway) }
         val api = client.connectForVersion(LemmyInstance("lemmy.world"), LemmyAuth.fromToken("secret-token"), LemmyVersion("1.0.0")).getOrThrow()
 
-        assertIs<io.ktor.client.plugins.ServerResponseException>(api.getSite().exceptionOrNull())
+        val failure = assertIs<LemmyHttpException>(api.getSite().exceptionOrNull())
+        assertEquals(502, failure.statusCode)
+        assertNull(failure.errorId)
+        assertFalse(failure.isNetworkFailure)
+        assertIs<io.ktor.client.plugins.ServerResponseException>(failure.cause)
+        client.close()
+        http.close()
+    }
+
+    @Test
+    fun `network failures are a LemmyHttpException without a status`() = runBlocking {
+        val (http, client) = clientFor(mutableListOf()) { throw kotlinx.io.IOException("unreachable") }
+        val api = client.connectForVersion(LemmyInstance("lemmy.world"), LemmyAuth.Anonymous, LemmyVersion("1.0.0")).getOrThrow()
+
+        val failure = assertIs<LemmyHttpException>(api.getSite().exceptionOrNull())
+        assertNull(failure.statusCode)
+        assertTrue(failure.isNetworkFailure)
         client.close()
         http.close()
     }
