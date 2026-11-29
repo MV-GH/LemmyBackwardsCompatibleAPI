@@ -1,6 +1,7 @@
 package it.vercruysse.lemmyapi.utils
 
 import it.vercruysse.lemmyapi.datatypes.CommentView
+import it.vercruysse.lemmyapi.datatypes.NotificationView
 import it.vercruysse.lemmyapi.datatypes.PostCommentCombinedView
 import it.vercruysse.lemmyapi.datatypes.PostView
 
@@ -12,6 +13,14 @@ internal fun weaveNewestFirst(
     comments: List<CommentView>,
     posts: List<PostView>,
 ): List<PostCommentCombinedView> = (comments + posts).sortedByDescending { sortableTimestamp(it.publishedAt()) }
+
+/**
+ * Pre 1.0 Lemmy returns replies, mentions and private messages from separate endpoints, this weaves them
+ * into one list, newest published first, like the notifications endpoint of 1.0.
+ */
+internal fun weaveNotificationsNewestFirst(
+    vararg notifications: List<NotificationView>,
+): List<NotificationView> = notifications.toList().flatten().sortedByDescending { sortableTimestamp(it.notification.published_at) }
 
 private fun PostCommentCombinedView.publishedAt(): String = when (this) {
     is PostView -> post.published_at

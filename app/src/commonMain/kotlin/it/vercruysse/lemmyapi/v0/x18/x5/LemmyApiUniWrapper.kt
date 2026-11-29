@@ -702,13 +702,7 @@ internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instan
                     val mentionReplies = api.getPersonMentions(transformer.fromUniM(form).copy(page = page)).getOrThrow().mentions.map(transformer::toUni)
                     val privateMessages = api.getPrivateMessages(transformer.fromUniP(form).copy(page = page)).getOrThrow().private_messages.map(transformer::toUniPMV)
 
-                    PagedResponse(
-                        buildList {
-                            addAll(replies)
-                            addAll(mentionReplies)
-                            addAll(privateMessages)
-                        },
-                    )
+                    PagedResponse(it.vercruysse.lemmyapi.utils.weaveNotificationsNewestFirst(replies, mentionReplies, privateMessages))
                 }
 
             NotificationDataType.Reply ->

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Pre-1.0: `listNotifications` with type `All` returns replies, mentions and private messages newest first instead of grouped by type.
+
 ## [1.0.0-rc.7] - 2026-11-29
 
 ### Breaking changes
