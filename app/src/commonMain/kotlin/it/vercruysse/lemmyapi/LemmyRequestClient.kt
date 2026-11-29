@@ -5,8 +5,10 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
-import it.vercruysse.lemmyapi.exception.LemmyBadRequestException
+import it.vercruysse.lemmyapi.exception.LemmyApiException
+import it.vercruysse.lemmyapi.exception.LemmyHttpException
 import it.vercruysse.lemmyapi.exception.TokenRedactedException
+import it.vercruysse.lemmyapi.exception.toLemmyApiFailure
 import it.vercruysse.lemmyapi.utils.addQueryParams
 import it.vercruysse.lemmyapi.utils.deleteResult
 import it.vercruysse.lemmyapi.utils.getResult
@@ -94,10 +96,10 @@ internal class LemmyRequestClient(
     }
 
     private fun <R> Result<R>.checked(method: HttpMethod, path: String, token: String?): Result<R> {
-        val failure = exceptionOrNull() ?: return this
-        if (token.isNullOrEmpty()) return this
+        val failure = exceptionOrNull()?.toLemmyApiFailure() ?: return this
+        if (token.isNullOrEmpty()) return Result.failure(failure)
         if (failure.rejectsAuth() && !isCredentialCheck(method, path)) notifyAuthRejected(token)
-        return if (redactToken) Result.failure(failure.redacting(token)) else this
+        return Result.failure(if (redactToken) failure.redacting(token) else failure)
     }
 
     private fun notifyAuthRejected(token: String) {
@@ -127,11 +129,8 @@ internal class LemmyRequestClient(
 
         fun isCredentialCheck(method: HttpMethod, path: String): Boolean = (method to path) in CREDENTIAL_CHECKS
 
-        fun Throwable.rejectsAuth(): Boolean = when (this) {
-            is LemmyBadRequestException -> statusCode == 401 || id in REJECTED_AUTH_ERRORS
-            is ResponseException -> response.status.value == 401
-            else -> false
-        }
+        fun Throwable.rejectsAuth(): Boolean =
+            this is LemmyApiException && (statusCode == 401 || errorId in REJECTED_AUTH_ERRORS)
     }
 }
 
@@ -146,10 +145,13 @@ internal fun Throwable.redacting(token: String): Throwable {
     // Bounded, as a cause chain can loop back on itself
     val leaks = generateSequence(this) { it.cause }.take(MAX_CAUSE_DEPTH).any { it.message?.contains(token) == true }
     if (!leaks) return this
-    val original = listOfNotNull(this::class.simpleName, message).joinToString(": ")
+    // A LemmyHttpException's message already names the wrapped exception's type
+    val original = if (this is LemmyHttpException) message.orEmpty() else listOfNotNull(this::class.simpleName, message).joinToString(": ")
+    val apiFailure = this as? LemmyApiException
     return TokenRedactedException(
         message = original.replace(token, REDACTED),
-        statusCode = (this as? ResponseException)?.response?.status?.value,
-        isNetworkFailure = this is IOException,
+        statusCode = apiFailure?.statusCode ?: (this as? ResponseException)?.response?.status?.value,
+        isNetworkFailure = apiFailure?.isNetworkFailure ?: (this is IOException),
+        errorId = apiFailure?.errorId,
     )
 }

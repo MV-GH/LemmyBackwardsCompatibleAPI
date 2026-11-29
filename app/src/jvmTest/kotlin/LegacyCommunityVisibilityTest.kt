@@ -179,7 +179,7 @@ class LegacyCommunityVisibilityTest {
             val (create, created) = run(version, d, hidden = false, admin = false) {
                 createCommunity(CreateCommunity(name = "c", title = "c", visibility = CommunityVisibility.Unlisted))
             }
-            assertEquals("not_an_admin", assertIs<LemmyBadRequestException>(created.exceptionOrNull(), version).id)
+            assertEquals("not_an_admin", assertIs<LemmyBadRequestException>(created.exceptionOrNull(), version).errorId)
             assertTrue(create.requests.none { it == "POST /api/v3/community" }, "$version ${create.requests}")
 
             val (edit, edited) = run(version, d, hidden = true, admin = false) {

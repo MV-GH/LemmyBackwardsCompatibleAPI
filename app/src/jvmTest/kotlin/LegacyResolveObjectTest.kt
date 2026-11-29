@@ -52,7 +52,7 @@ class LegacyResolveObjectTest {
             assertIs<CommunityView>(withApi(version, only(d, "community")) { resolveObject(ResolveObject("q")).getOrThrow() }, version)
 
             val empty = withApi(version, JsonObject(emptyMap())) { resolveObject(ResolveObject("q")) }
-            assertEquals("couldnt_find_object", assertIs<LemmyBadRequestException>(empty.exceptionOrNull(), version).id)
+            assertEquals("couldnt_find_object", assertIs<LemmyBadRequestException>(empty.exceptionOrNull(), version).errorId)
         }
     }
 }
