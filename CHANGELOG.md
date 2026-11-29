@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Breaking changes
+
+- No Ktor HTTP engine is bundled anymore; add one when using the no-argument `LemmyApiClient()` or `NodeInfoClient()`.
+
 ## [1.0.0-rc.6] - 2026-11-28
 
 ### Added

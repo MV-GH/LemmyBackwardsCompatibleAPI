@@ -85,10 +85,6 @@ kotlin {
         }
 
 
-        jvmMain.dependencies {
-            implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
-        }
-
         jvmTest.dependencies {
             implementation(kotlin("reflect"))
             implementation("io.mockk:mockk:1.14.12")
@@ -96,6 +92,8 @@ kotlin {
             implementation("com.marcinziolo:kotlin-wiremock:2.1.1")
             implementation("ch.qos.logback:logback-classic:1.6.8")
             implementation("io.ktor:ktor-client-mock:$ktorVersion")
+            // Tests use the no-argument constructors, which need an engine at runtime
+            implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
         }
 
         getByName("jvmE2eTest").dependencies {
@@ -103,30 +101,10 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
             implementation("org.testcontainers:testcontainers:2.0.5")
             implementation("ch.qos.logback:logback-classic:1.6.8")
-        }
-
-        // Below required bc we use HttpClient() see https://ktor.io/docs/client-engines.html#default
-
-        jsMain.dependencies {
-            implementation("io.ktor:ktor-client-js:$ktorVersion")
-        }
-
-        linuxMain.dependencies {
-            implementation("io.ktor:ktor-client-cio:$ktorVersion")
-        }
-
-        // CIO is not available on Windows yet
-        mingwMain.dependencies {
-            implementation("io.ktor:ktor-client-winhttp:$ktorVersion")
-        }
-
-        appleMain.dependencies {
-            implementation("io.ktor:ktor-client-cio:$ktorVersion")
-        }
-
-        androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
         }
+
+        // No HTTP engine is bundled: consumers add one, see the README
     }
 
     targets.configureEach {
