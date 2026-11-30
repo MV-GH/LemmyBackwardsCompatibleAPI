@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- 1.0: `search` with type `Url` works; it is sent as a `Posts` search with `post_url_only`.
 - Pre-1.0: `listNotifications` with type `All` returns replies, mentions and private messages newest first instead of grouped by type.
 - Pre-1.0: `listReports` with type `All` returns reports in date order instead of grouped by type: oldest first for `unresolved_only` on 0.19, newest first otherwise.
 

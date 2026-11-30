@@ -1,5 +1,6 @@
 package it.vercruysse.lemmyapi.v1.x0.x0
 
+import it.vercruysse.lemmyapi.enums.SearchType
 import it.vercruysse.lemmyapi.enums.VoteAction
 import it.vercruysse.lemmyapi.datatypes.AddAdmin as LemmyapiDatatypesAddAdmin
 import it.vercruysse.lemmyapi.datatypes.AddAdminResponse as LemmyapiDatatypesAddAdminResponse
@@ -2544,11 +2545,12 @@ internal class Transformer : MapperGenerator {
         community_name = d.community_name,
         creator_id = d.creator_id,
         creator_username = d.creator_username,
-        type_ = d.type_,
+        // 1.0 dropped the Url search type in favour of post_url_only on a Posts search
+        type_ = if (d.type_ == SearchType.Url) SearchType.Posts else d.type_,
         time_range_seconds = d.time_range_seconds,
         listing_type = d.listing_type,
         title_only = d.title_only,
-        post_url_only = d.post_url_only,
+        post_url_only = if (d.type_ == SearchType.Url) true else d.post_url_only,
         show_nsfw = d.show_nsfw,
         page_cursor = d.page_cursor,
         limit = d.limit,
