@@ -15,8 +15,6 @@ data class PrivateMessage(
     val recipient_id: PersonId,
     val content: String,
     val deleted: Boolean,
-    /** Removed in 1.0.0 */
-    val read: Boolean = false,
     val published_at: String,
     val updated_at: String? = null,
     val ap_id: String,

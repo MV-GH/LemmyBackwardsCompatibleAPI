@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `PrivateMessage.read` is removed; use `NotificationView.notification.read` instead.
+
 ### Fixed
 
 - 1.0: `search` with type `Url` works; it is sent as a `Posts` search with `post_url_only`.
