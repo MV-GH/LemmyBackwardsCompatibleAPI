@@ -962,7 +962,6 @@ internal class Transformer : MapperGenerator {
             recipient_id = d.recipient_id,
             content = d.content,
             deleted = d.deleted,
-            read = d.read,
             published_at = d.published,
             updated_at = d.updated,
             ap_id = d.ap_id,

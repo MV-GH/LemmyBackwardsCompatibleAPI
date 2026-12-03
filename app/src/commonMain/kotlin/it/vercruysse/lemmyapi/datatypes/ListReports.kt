@@ -12,7 +12,6 @@ data class ListReports(
     val unresolved_only: Boolean? = null,
     val type_: ReportType /* "All" | "Posts" | "Comments" | "PrivateMessages" | "Communities" */,
     val post_id: PostId? = null,
-    /** Removed in 1.0.0 */
     val community_id: CommunityId? = null,
     val page_cursor: PaginationCursor? = null,
     val limit: Long? = null,

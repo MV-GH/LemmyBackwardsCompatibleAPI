@@ -913,7 +913,6 @@ internal class Transformer(var auth: String) : MapperGenerator {
             recipient_id = d.recipient_id,
             content = d.content,
             deleted = d.deleted,
-            read = d.read,
             published_at = addTimezoneOffset(d.published),
             updated_at = addTimezoneOffsetNullable(d.updated),
             ap_id = d.ap_id,
