@@ -33,6 +33,7 @@ data class EditSite(
     val application_email_admins: Boolean? = null,
     /** Added in 1.0.0 */
     val federation_signed_fetch: Boolean? = null,
+    /** Removed in 1.0.0 */
     val hide_modlog_mod_names: Boolean? = null,
     val discussion_languages: List<LanguageId>? = null,
     val slur_filter_regex: String? = null,
