@@ -26,18 +26,18 @@ class NodeInfoClient(
     suspend fun getNodeInfo(instance: Instance): Result<NodeInfo> = getNodeInfoQuick(instance)
 
     /**
-     * Gets the NodeInfo document from the conventional quick endpoints.
+     * Gets the NodeInfo document from the conventional `/nodeinfo/2.1` endpoint.
      *
-     * Avoids some latency by skipping the well-known discovery document,
-     * but may fail if the instance does not support the conventional endpoints.
+     * Avoids the well-known discovery round trip on Lemmy 0.19.4 and newer.
+     * Falls back to the well-known discovery document when that endpoint returns 404.
      */
     suspend fun getNodeInfoQuick(instance: Instance): Result<NodeInfo> =
         runCatchingPreservingCancellation {
             try {
-                getNodeInfoAt("${instance.baseUrl}$NODEINFO_2_0_PATH")
+                getNodeInfoAt("${instance.baseUrl}$NODEINFO_2_1_PATH")
             } catch (exception: ClientRequestException) {
                 if (exception.response.status == HttpStatusCode.NotFound) {
-                    getNodeInfoAt("${instance.baseUrl}$NODEINFO_2_1_PATH")
+                    discoverNodeInfo(instance)
                 } else {
                     throw exception
                 }
@@ -48,12 +48,7 @@ class NodeInfoClient(
      * Gets the NodeInfo document by following the instance's well-known discovery document.
      */
     suspend fun getNodeInfoSafe(instance: Instance): Result<NodeInfo> =
-        runCatchingPreservingCancellation {
-            val wellKnown = client
-                .get("${instance.baseUrl}$WELL_KNOWN_PATH")
-                .body<NodeInfoWellKnown>()
-            getNodeInfoAt(wellKnown.nodeInfoHref())
-        }
+        runCatchingPreservingCancellation { discoverNodeInfo(instance) }
 
     /**
      * Gets the software version from a NodeInfo document.
@@ -133,6 +128,13 @@ class NodeInfoClient(
 
     private suspend fun getNodeInfoAt(url: String): NodeInfo = client.get(url).body()
 
+    private suspend fun discoverNodeInfo(instance: Instance): NodeInfo {
+        val wellKnown = client
+            .get("${instance.baseUrl}$WELL_KNOWN_PATH")
+            .body<NodeInfoWellKnown>()
+        return getNodeInfoAt(wellKnown.nodeInfoHref())
+    }
+
     private fun NodeInfoWellKnown.nodeInfoHref(): String =
         links.firstOrNull { it.rel == NODEINFO_2_1_RELATION }?.href
             ?: links.firstOrNull { it.rel == NODEINFO_2_0_RELATION }?.href
@@ -142,8 +144,7 @@ class NodeInfoClient(
 
     private companion object {
         const val WELL_KNOWN_PATH = "/.well-known/nodeinfo"
-        const val NODEINFO_2_0_PATH = "/nodeinfo/2.0.json"
-        const val NODEINFO_2_1_PATH = "/nodeinfo/2.1.json"
+        const val NODEINFO_2_1_PATH = "/nodeinfo/2.1"
         const val NODEINFO_2_0_RELATION = "http://nodeinfo.diaspora.software/ns/schema/2.0"
         const val NODEINFO_2_1_RELATION = "http://nodeinfo.diaspora.software/ns/schema/2.1"
     }

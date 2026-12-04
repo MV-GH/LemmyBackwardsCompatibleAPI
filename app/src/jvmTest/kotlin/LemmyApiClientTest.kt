@@ -62,7 +62,7 @@ class LemmyApiClientTest {
         val suppliedClient = HttpClient(
             MockEngine { request ->
                 requestCount++
-                assertEquals("/nodeinfo/2.0.json", request.url.encodedPath)
+                assertEquals("/nodeinfo/2.1", request.url.encodedPath)
                 respond(
                     content = NODE_INFO,
                     status = HttpStatusCode.OK,
