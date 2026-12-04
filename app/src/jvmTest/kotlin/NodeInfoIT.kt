@@ -43,7 +43,7 @@ class NodeInfoIT {
         """.trimIndent()
 
         wm.get {
-            url equalTo "/nodeinfo/2.0.json"
+            url equalTo "/nodeinfo/2.1"
         } returnsJson {
             body = nodeInfoJson
         }

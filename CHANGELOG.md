@@ -8,6 +8,10 @@ All notable changes to this project are documented here.
 
 - `PrivateMessage.read` is removed; use `NotificationView.notification.read` instead.
 
+### Changed
+
+- `getNodeInfoQuick` requests `/nodeinfo/2.1`, falling back to `/.well-known/nodeinfo` on a 404.
+
 ### Fixed
 
 - 1.0: `search` with type `Url` works; it is sent as a `Posts` search with `post_url_only`.

@@ -69,7 +69,7 @@ class NodeInfoClientTest {
     }
 
     @Test
-    fun `quick lookup uses 2x0 endpoint and default lookup remains quick`() = runBlocking {
+    fun `quick lookup uses 2x1 endpoint and default lookup remains quick`() = runBlocking {
         val requestedPaths = mutableListOf<String>()
         val suppliedClient = HttpClient(
             MockEngine { request ->
@@ -84,19 +84,27 @@ class NodeInfoClientTest {
             assertTrue(client.getNodeInfo(instance).isSuccess)
         }
 
-        assertEquals(listOf("/nodeinfo/2.0.json", "/nodeinfo/2.0.json"), requestedPaths)
+        assertEquals(listOf("/nodeinfo/2.1", "/nodeinfo/2.1"), requestedPaths)
         suppliedClient.close()
     }
 
     @Test
-    fun `quick lookup retries 2x1 after a 404`() = runBlocking {
+    fun `quick lookup falls back to well-known discovery after a 404`() = runBlocking {
         val requestedPaths = mutableListOf<String>()
         val suppliedClient = HttpClient(
             MockEngine { request ->
                 requestedPaths += request.url.encodedPath
                 when (request.url.encodedPath) {
-                    "/nodeinfo/2.0.json" -> jsonResponse("Not found", HttpStatusCode.NotFound)
-                    "/nodeinfo/2.1.json" -> jsonResponse(NODE_INFO_2_1)
+                    "/nodeinfo/2.1" -> jsonResponse("Not found", HttpStatusCode.NotFound)
+
+                    "/.well-known/nodeinfo" -> jsonResponse(
+                        """
+                        {"links": [{"rel": "$NODEINFO_2_0_RELATION", "href": "https://lemmy.world/nodeinfo/2.0.json"}]}
+                        """.trimIndent(),
+                    )
+
+                    "/nodeinfo/2.0.json" -> jsonResponse(NODE_INFO)
+
                     else -> jsonResponse("Unexpected path", HttpStatusCode.BadRequest)
                 }
             },
@@ -106,10 +114,10 @@ class NodeInfoClientTest {
             val result = client.getNodeInfoQuick(Instance("lemmy.world"))
 
             assertTrue(result.isSuccess)
-            assertEquals("2.1", result.getOrThrow().version)
+            assertEquals("2.0", result.getOrThrow().version)
         }
 
-        assertEquals(listOf("/nodeinfo/2.0.json", "/nodeinfo/2.1.json"), requestedPaths)
+        assertEquals(listOf("/nodeinfo/2.1", "/.well-known/nodeinfo", "/nodeinfo/2.0.json"), requestedPaths)
         suppliedClient.close()
     }
 
@@ -128,7 +136,7 @@ class NodeInfoClientTest {
         }
 
         assertTrue(requestedPaths.isNotEmpty())
-        assertFalse(requestedPaths.contains("/nodeinfo/2.1.json"))
+        assertTrue(requestedPaths.all { it == "/nodeinfo/2.1" })
         suppliedClient.close()
     }
 
