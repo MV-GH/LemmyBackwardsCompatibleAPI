@@ -56,10 +56,6 @@ data class EditSite(
     /** Removed in 1.0.0 */
     val federation_debug: Boolean? = null,
     /** Removed in 1.0.0 */
-    val captcha_enabled: Boolean? = null,
-    /** Removed in 1.0.0 */
-    val captcha_difficulty: String? = null,
-    /** Removed in 1.0.0 */
     val allowed_instances: List<String>? = null,
     /** Removed in 1.0.0 */
     val blocked_instances: List<String>? = null,

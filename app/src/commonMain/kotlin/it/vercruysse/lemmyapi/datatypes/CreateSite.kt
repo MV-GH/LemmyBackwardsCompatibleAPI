@@ -54,10 +54,6 @@ data class CreateSite(
     val rate_limit_import_user_settings_interval_seconds: Long? = null,
     val federation_enabled: Boolean? = null,
     /** Removed in 1.0.0 */
-    val captcha_enabled: Boolean? = null,
-    /** Removed in 1.0.0 */
-    val captcha_difficulty: String? = null,
-    /** Removed in 1.0.0 */
     val allowed_instances: List<String>? = null,
     /** Removed in 1.0.0 */
     val blocked_instances: List<String>? = null,
