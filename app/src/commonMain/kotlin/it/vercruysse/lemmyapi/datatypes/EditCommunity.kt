@@ -17,7 +17,7 @@ data class EditCommunity(
     val nsfw: Boolean? = null,
     val posting_restricted_to_mods: Boolean? = null,
     val discussion_languages: List<LanguageId>? = null,
-    val visibility: CommunityVisibility? /* "Public" | "LocalOnly" */ = null,
+    val visibility: CommunityVisibility? /* "Public" | "Unlisted" | "LocalOnlyPublic" | "LocalOnlyPrivate" | "Private" */ = null,
     /** Added in 1.0.0 */
     val post_upvotes: VoteSettings? = null,
     val post_downvotes: VoteSettings? = null,
