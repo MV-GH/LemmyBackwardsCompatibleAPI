@@ -110,6 +110,8 @@ The backwards compatibility is achieved by transforming the requests and respons
 And by allowing you to check if a feature is supported by the instance. 
 That way you can change the behavior of your app depending on the instance's version.
 
+The endpoints match the latest Lemmy API as closely as possible, with the occasional compatibility field. So if you know the Lemmy API, you know this API. 
+
 It is a non-goal to provide a stable API. The API can change with every iteration without warning nor deprecation.
 
 ## Extra features
