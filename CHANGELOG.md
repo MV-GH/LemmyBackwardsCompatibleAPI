@@ -2,11 +2,13 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [1.0.0-rc.8] - 2026-12-13
 
 ### Breaking changes
 
 - `PrivateMessage.read` is removed; use `NotificationView.notification.read` instead.
+- `CreateCommunity.banner` is removed; use `uploadCommunityBanner` after creating the community.
+- `CreateSite` and `EditSite` no longer have `captcha_enabled` and `captcha_difficulty`.
 
 ### Changed
 
