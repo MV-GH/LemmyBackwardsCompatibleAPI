@@ -35,7 +35,7 @@ internal object LegacyFederatedInstances {
             GetFederatedInstancesKind.Blocked -> blocked
         }
         val views = selected
-            .filter { form.domain_filter == null || it.instance.domain.contains(form.domain_filter, ignoreCase = true) }
+            .filter { form.domain_filter == null || fuzzyMatches(it.instance.domain, form.domain_filter) }
             .map { entry ->
                 val instance = entry.instance
                 FederatedInstanceView(
@@ -46,5 +46,19 @@ internal object LegacyFederatedInstances {
                 )
             }
         return LegacyPaging.slice(views, page, form.limit)
+    }
+
+    /**
+     * Mirrors Lemmy 1.0's `ILIKE fuzzy_search(filter)`: case insensitive, every space is a wildcard,
+     * so the space separated parts must occur in order. Other characters match literally.
+     */
+    internal fun fuzzyMatches(value: String, filter: String): Boolean {
+        var from = 0
+        for (part in filter.split(' ')) {
+            val index = value.indexOf(part, from, ignoreCase = true)
+            if (index < 0) return false
+            from = index + part.length
+        }
+        return true
     }
 }
