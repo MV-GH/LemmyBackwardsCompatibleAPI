@@ -7,11 +7,14 @@ import it.vercruysse.lemmyapi.LemmyVersion
 import it.vercruysse.lemmyapi.datatypes.GetFederatedInstances
 import it.vercruysse.lemmyapi.enums.GetFederatedInstancesKind
 import it.vercruysse.lemmyapi.utils.LegacyPaging
+import it.vercruysse.lemmyapi.v0.LegacyFederatedInstances
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class LegacyFederatedInstancesTest {
     private fun instance(id: Int, domain: String) = """{"id":$id,"domain":"$domain","published":"2024-01-01T00:00:00Z"}"""
@@ -49,6 +52,8 @@ class LegacyFederatedInstancesTest {
 
                 val filtered = api.getFederatedInstances(GetFederatedInstances(kind = GetFederatedInstancesKind.Linked, domain_filter = "BETA")).getOrThrow()
                 assertEquals(listOf(2L), filtered.items.map { it.instance.id })
+                val spaced = api.getFederatedInstances(GetFederatedInstances(kind = GetFederatedInstancesKind.All, domain_filter = "a com")).getOrThrow()
+                assertEquals(listOf(1L), spaced.items.map { it.instance.id }, version)
 
                 val first = api.getFederatedInstances(GetFederatedInstances(kind = GetFederatedInstancesKind.All, limit = 2)).getOrThrow()
                 assertEquals(listOf(1L, 2L), first.items.map { it.instance.id })
@@ -68,5 +73,19 @@ class LegacyFederatedInstancesTest {
                 client.close()
             }
         }
+    }
+
+    @Test
+    fun `domain filter matches like lemmy 1_0 fuzzy search`() {
+        val match = LegacyFederatedInstances::fuzzyMatches
+        assertTrue(match("lemmy.ml", "LEMMY"))
+        assertTrue(match("lemmy.ml", "lemmy ml"))
+        assertTrue(match("lemmy.ml", "lem  ml"))
+        assertTrue(match("lemmy.ml", " "))
+        assertTrue(match("lemmy.ml", "y.m"))
+        assertFalse(match("lemmy.ml", "ml lemmy"))
+        assertFalse(match("lemmyxml", "lemmy.ml"))
+        assertFalse(match("lemmy.ml", "lemmy%ml"))
+        assertFalse(match("lemmy.ml", "l_mmy"))
     }
 }

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- `getFederatedInstances` `domain_filter` on Lemmy 0.18 and 0.19 now treats spaces as wildcards, like Lemmy 1.0.
+
 ## [1.0.0-rc.8] - 2026-12-13
 
 ### Breaking changes
