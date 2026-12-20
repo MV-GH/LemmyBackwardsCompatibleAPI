@@ -25,6 +25,7 @@ internal class LemmyRequestClient(
     val authProvider: AuthProvider?,
     private val sendAuthHeader: Boolean = true,
     private val onAuthRejected: AuthRejectedListener? = null,
+    private val onBanned: BannedListener? = null,
     private val redactToken: Boolean = false,
 ) {
     suspend inline fun <reified R, reified T> deleteResult(path: String, body: T): Result<R> {
@@ -98,12 +99,13 @@ internal class LemmyRequestClient(
     private fun <R> Result<R>.checked(method: HttpMethod, path: String, token: String?): Result<R> {
         val failure = exceptionOrNull()?.toLemmyApiFailure() ?: return this
         if (token.isNullOrEmpty()) return Result.failure(failure)
-        if (failure.rejectsAuth() && !isCredentialCheck(method, path)) notifyAuthRejected(token)
+        if (failure.rejectsAuth() && !isCredentialCheck(method, path)) notifyListener(onAuthRejected, token)
+        if (failure.isSiteBan() && !isLogin(method, path)) notifyListener(onBanned, token)
         return Result.failure(if (redactToken) failure.redacting(token) else failure)
     }
 
-    private fun notifyAuthRejected(token: String) {
-        val listener = onAuthRejected ?: return
+    private fun notifyListener(listener: ((LemmyAuth.Bearer) -> Unit)?, token: String) {
+        if (listener == null) return
         try {
             listener(LemmyAuth.Bearer(token))
         } catch (exception: CancellationException) {
@@ -127,7 +129,14 @@ internal class LemmyRequestClient(
             HttpMethod.Delete to "account",
         )
 
+        /** Logins, which carry the token of the account signed in before, not of the one logging in. */
+        val LOGINS = setOf(HttpMethod.Post to "user/login", HttpMethod.Post to "account/auth/login")
+
         fun isCredentialCheck(method: HttpMethod, path: String): Boolean = (method to path) in CREDENTIAL_CHECKS
+
+        fun isLogin(method: HttpMethod, path: String): Boolean = (method to path) in LOGINS
+
+        fun Throwable.isSiteBan(): Boolean = this is LemmyApiException && errorId == "site_ban"
 
         fun Throwable.rejectsAuth(): Boolean =
             this is LemmyApiException && (statusCode == 401 || errorId in REJECTED_AUTH_ERRORS)

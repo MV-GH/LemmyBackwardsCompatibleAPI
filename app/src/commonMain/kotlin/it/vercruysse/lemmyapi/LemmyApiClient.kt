@@ -72,6 +72,7 @@ class LemmyApiClient(
             auth,
             options.versionPolicy,
             options.onAuthRejected,
+            options.onBanned,
         )
     }
 

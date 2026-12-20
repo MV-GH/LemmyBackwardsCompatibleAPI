@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `LemmyApiOptions.onBanned` is called with the token of a request refused with `site_ban` (logins excluded).
+
 ### Fixed
 
 - `getFederatedInstances` `domain_filter` on Lemmy 0.18 and 0.19 now treats spaces as wildcards, like Lemmy 1.0.
