@@ -126,6 +126,25 @@ class ConnectFailuresAndAuthTest {
     }
 
     @Test
+    fun `site ban is reported as banned, not as a rejected token`() = runBlocking {
+        val rejected = mutableListOf<String>()
+        val banned = mutableListOf<String>()
+        val http = HttpClient(MockEngine(json(HttpStatusCode.BadRequest, """{"error":"site_ban"}""")))
+        val client = LemmyApiClient(http, LemmyApiOptions(maxRetries = 0, onAuthRejected = { rejected += it.token }, onBanned = { banned += it.token }))
+        val api = client.connectForVersion(LemmyInstance("lemmy.world"), LemmyAuth.fromToken("tok"), LemmyVersion("1.0.0")).getOrThrow()
+
+        assertIs<LemmyBadRequestException>(api.getSite().exceptionOrNull())
+        api.login(Login("other", "password"))
+        api.clearAuth()
+        api.getSite()
+
+        assertEquals(listOf("tok"), banned)
+        assertTrue(rejected.isEmpty())
+        client.close()
+        http.close()
+    }
+
+    @Test
     fun `version zero eighteen reports a rejected token sent in the form`() = runBlocking {
         val rejected = mutableListOf<String>()
         val (http, client) = clientFor(rejected, json(HttpStatusCode.BadRequest, """{"error":"not_logged_in"}"""))

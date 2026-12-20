@@ -2,6 +2,7 @@ package it.vercruysse.lemmyapi.v0.x19.x11
 
 import io.ktor.client.HttpClient
 import it.vercruysse.lemmyapi.AuthRejectedListener
+import it.vercruysse.lemmyapi.BannedListener
 import it.vercruysse.lemmyapi.LemmyApiBaseController
 import it.vercruysse.lemmyapi.LemmyInstance
 import it.vercruysse.lemmyapi.LemmyRequestClient
@@ -28,9 +29,9 @@ import it.vercruysse.lemmyapi.v0.LegacyFederatedInstances
 import it.vercruysse.lemmyapi.v0.LegacyModlog
 import it.vercruysse.lemmyapi.v0.x19.x11.datatypes.GetPersonDetails
 
-internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instance: LemmyInstance, actualVersion: LemmyVersion, baseUrl: String, auth: String?, onAuthRejected: AuthRejectedListener? = null) :
+internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instance: LemmyInstance, actualVersion: LemmyVersion, baseUrl: String, auth: String?, onAuthRejected: AuthRejectedListener? = null, onBanned: BannedListener? = null) :
     LemmyApiBaseController(instance, actualVersion, auth) {
-    private val api = LemmyApiController(LemmyRequestClient(client, apiBaseUrl, { this.auth }, onAuthRejected = onAuthRejected))
+    private val api = LemmyApiController(LemmyRequestClient(client, apiBaseUrl, { this.auth }, onAuthRejected = onAuthRejected, onBanned = onBanned))
     private val pictrsApi = PictrsService(client, baseUrl) { this.auth }
     private val transformer = Transformer()
 

@@ -68,6 +68,12 @@ data class LemmyApiOptions(
      * requesting coroutine before the result is returned; keep it quick. Exceptions it throws are ignored.
      */
     val onAuthRejected: AuthRejectedListener? = null,
+    /**
+     * Called with the token of an API request refused because the account is banned from the instance (Lemmy error
+     * `site_ban`). Logins are left out. Lemmy 1.0 keeps a banned account signed in, so the token stays valid; 0.19
+     * ends its sessions instead, which [onAuthRejected] reports. Runs like [onAuthRejected].
+     */
+    val onBanned: BannedListener? = null,
 ) {
     init {
         require(requestTimeout.isPositive() && requestTimeout.isFinite()) { "Request timeout must be positive and finite" }
@@ -81,3 +87,6 @@ internal val LemmyAuth.token: String?
 
 /** See [LemmyApiOptions.onAuthRejected]. */
 typealias AuthRejectedListener = (LemmyAuth.Bearer) -> Unit
+
+/** See [LemmyApiOptions.onBanned]. */
+typealias BannedListener = (LemmyAuth.Bearer) -> Unit
