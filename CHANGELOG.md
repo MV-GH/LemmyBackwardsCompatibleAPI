@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Pre-1.0: `listCommunities` with a `search_term` returns only matching communities instead of ignoring it.
+
 ## [1.0.0-rc.9] - 2026-12-20
 
 ### Added
