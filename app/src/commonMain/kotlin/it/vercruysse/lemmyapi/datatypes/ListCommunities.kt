@@ -15,7 +15,7 @@ data class ListCommunities(
     val show_nsfw: Boolean? = null,
     /** Added in 1.0.0 */
     val multi_community_id: MultiCommunityId? = null,
-    /** Added in 1.0.0 */
+    /** Before 1.0, this goes through the `search` endpoint, and [show_nsfw] has no effect. */
     val search_term: String? = null,
     /** Added in 1.0.0 */
     val search_title_only: Boolean? = null,
