@@ -2,13 +2,13 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## Unreleased
 
 ### Fixed
 
 - Pre-1.0: `listCommunities` with a `search_term` returns only matching communities instead of ignoring it.
 
-## [1.0.0-rc.9] - 2026-12-20
+## 1.0.0-rc.9 - 2026-12-20
 
 ### Added
 
@@ -18,7 +18,7 @@ All notable changes to this project are documented here.
 
 - `getFederatedInstances` `domain_filter` on Lemmy 0.18 and 0.19 now treats spaces as wildcards, like Lemmy 1.0.
 
-## [1.0.0-rc.8] - 2026-12-13
+## 1.0.0-rc.8 - 2026-12-13
 
 ### Breaking changes
 
@@ -36,7 +36,7 @@ All notable changes to this project are documented here.
 - Pre-1.0: `listNotifications` with type `All` returns replies, mentions and private messages newest first instead of grouped by type.
 - Pre-1.0: `listReports` with type `All` returns reports in date order instead of grouped by type: oldest first for `unresolved_only` on 0.19, newest first otherwise.
 
-## [1.0.0-rc.7] - 2026-11-29
+## 1.0.0-rc.7 - 2026-11-29
 
 ### Breaking changes
 
@@ -48,7 +48,7 @@ All notable changes to this project are documented here.
 
 - `LemmyApiException`: common base of `LemmyBadRequestException`, `TokenRedactedException` and `LemmyHttpException`.
 
-## [1.0.0-rc.6] - 2026-11-28
+## 1.0.0-rc.6 - 2026-11-28
 
 ### Added
 
@@ -62,7 +62,7 @@ All notable changes to this project are documented here.
 - The license is now MPL 2.0 instead of AGPL v3.
 - Pre-1.0: community `description` maps to `sidebar` instead of `summary`; create/edit send `sidebar`, falling back to `summary`.
 
-## [1.0.0-rc.5] - 2026-11-21
+## 1.0.0-rc.5 - 2026-11-21
 
 ### Breaking changes
 
@@ -83,7 +83,7 @@ All notable changes to this project are documented here.
 - Pre-1.0: `listPersonSaved` and `listPersonContent` return posts and comments woven together newest first, like 1.0, instead of all comments followed by all posts.
 - `getSupportedEntries` includes report, notification, and person-content types supported by legacy wrappers.
 
-## [1.0.0-rc.4] - 2026-11-18
+## 1.0.0-rc.4 - 2026-11-18
 
 ### Breaking changes
 
