@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Changed
+
+- `LemmyApiOptions.maxRetries` defaults to 2 instead of 3.
+
 ## 1.0.0-rc.10 - 2026-12-23
 
 ### Fixed

@@ -287,6 +287,11 @@ class LemmyApiClientTest {
     }
 
     @Test
+    fun `requests are retried twice by default`() {
+        assertEquals(2, LemmyApiOptions().maxRetries)
+    }
+
+    @Test
     fun `nullable token factory creates the expected auth values`() {
         assertSame(LemmyAuth.fromToken(null), LemmyAuth.Anonymous)
         assertEquals(LemmyAuth.Bearer("token"), LemmyAuth.fromToken("token"))
