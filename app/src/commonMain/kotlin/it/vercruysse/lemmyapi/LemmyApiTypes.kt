@@ -56,7 +56,7 @@ enum class VersionPolicy {
 
 data class LemmyApiOptions(
     val requestTimeout: Duration = 20.seconds,
-    val maxRetries: Int = 3,
+    val maxRetries: Int = 2,
     val userAgent: String = "LemmyKotlinApi",
     val versionPolicy: VersionPolicy = VersionPolicy.LatestKnownCompatible,
     /**
