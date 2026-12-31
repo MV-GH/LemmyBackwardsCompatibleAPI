@@ -18,13 +18,16 @@ data class GetComments(
     val limit: Long? = null,
     val community_id: CommunityId? = null,
     val community_name: String? = null,
-    /** Added in 1.0.0 */
+    /** Before 1.0, this goes through the `search` endpoint, with the same limitations as [search_term]. */
     val creator_id: PersonId? = null,
-    /** Added in 1.0.0 */
+    /** Added in 1.0.0, not supported before. */
     val creator_username: String? = null,
     val post_id: PostId? = null,
     val parent_id: CommentId? = null,
-    /** Added in 1.0.0 */
+    /**
+     * Before 1.0, this goes through the `search` endpoint, and [max_depth] has no effect.
+     * It is not supported there together with [post_id], [parent_id], [saved_only], [liked_only] or [disliked_only].
+     */
     val search_term: String? = null,
     /** Removed in 1.0.0 */
     val saved_only: Boolean? = null,

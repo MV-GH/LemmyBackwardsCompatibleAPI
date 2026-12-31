@@ -8,6 +8,11 @@ All notable changes to this project are documented here.
 
 - `LemmyApiOptions.maxRetries` defaults to 2 instead of 3.
 
+### Fixed
+
+- Pre-1.0: `getPosts` and `getComments` with a `search_term` or `creator_id` return only matching items instead of ignoring it.
+- Pre-1.0: `getPosts` and `getComments` with a `creator_username` fail with `NotSupportedException` instead of ignoring it.
+
 ## 1.0.0-rc.10 - 2026-12-23
 
 ### Fixed

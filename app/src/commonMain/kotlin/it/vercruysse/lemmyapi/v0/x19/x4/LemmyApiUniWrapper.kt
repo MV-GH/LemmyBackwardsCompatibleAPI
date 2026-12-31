@@ -22,12 +22,15 @@ import it.vercruysse.lemmyapi.enums.NotificationType
 import it.vercruysse.lemmyapi.exception.LemmyBadRequestException
 import it.vercruysse.lemmyapi.pictrs.PictrsService
 import it.vercruysse.lemmyapi.utils.LegacyPaging
+import it.vercruysse.lemmyapi.utils.hasUnsupportedLegacyFilters
+import it.vercruysse.lemmyapi.utils.legacySearchTerm
 import it.vercruysse.lemmyapi.utils.matchesLegacyFilters
 import it.vercruysse.lemmyapi.utils.runCatchingPreservingCancellation
 import it.vercruysse.lemmyapi.utils.toSlim
 import it.vercruysse.lemmyapi.v0.LegacyFederatedInstances
 import it.vercruysse.lemmyapi.v0.LegacyModlog
 import it.vercruysse.lemmyapi.v0.enums.SearchType
+import it.vercruysse.lemmyapi.v0.enums.SortType
 import it.vercruysse.lemmyapi.v0.x19.x4.datatypes.GetPersonDetails
 import it.vercruysse.lemmyapi.v0.x19.x4.datatypes.Search
 
@@ -307,8 +310,29 @@ internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instan
      */
     override suspend fun getPosts(
         form: it.vercruysse.lemmyapi.datatypes.GetPosts,
-    ): Result<PagedResponse<it.vercruysse.lemmyapi.datatypes.PostView>> =
-        api.getPosts(transformer.fromUni(form)).map { PagedResponse(it.posts.map(transformer::toUni), next_page = it.next_page) }
+    ): Result<PagedResponse<it.vercruysse.lemmyapi.datatypes.PostView>> {
+        if (form.hasUnsupportedLegacyFilters()) return notSupported()
+        val searchTerm = form.legacySearchTerm()
+            ?: return api.getPosts(transformer.fromUni(form)).map { PagedResponse(it.posts.map(transformer::toUni), next_page = it.next_page) }
+
+        // The post list has no search term or creator before 1.0
+        return LegacyPaging.paged(form.page_cursor) { page ->
+            val request = transformer.fromUni(form)
+            api.search(
+                Search(
+                    q = searchTerm,
+                    community_id = request.community_id,
+                    community_name = request.community_name,
+                    creator_id = form.creator_id,
+                    type_ = SearchType.Posts,
+                    sort = request.sort,
+                    listing_type = request.type_,
+                    page = page,
+                    limit = request.limit,
+                ),
+            ).map { it.posts.map(transformer::toUni) }
+        }
+    }
 
     /**
      * Delete a post.
@@ -512,14 +536,37 @@ internal class LemmyApiUniWrapper(client: HttpClient, apiBaseUrl: String, instan
      */
     override suspend fun getComments(
         form: it.vercruysse.lemmyapi.datatypes.GetComments,
-    ): Result<PagedResponse<it.vercruysse.lemmyapi.datatypes.CommentView>> =
-        LegacyPaging.paged(form.page_cursor) { page ->
-            if (form.max_depth != null && page > 1) {
-                Result.success(emptyList())
-            } else {
-                api.getComments(transformer.fromUni(form).copy(page = page)).map { it.comments.map(transformer::toUni) }
-            }
-        }.map { if (form.max_depth != null) it.copy(next_page = null, prev_page = null) else it } // Tree fetches ignore page
+    ): Result<PagedResponse<it.vercruysse.lemmyapi.datatypes.CommentView>> {
+        if (form.hasUnsupportedLegacyFilters()) return notSupported()
+        val searchTerm = form.legacySearchTerm()
+        if (searchTerm == null) {
+            return LegacyPaging.paged(form.page_cursor) { page ->
+                if (form.max_depth != null && page > 1) {
+                    Result.success(emptyList())
+                } else {
+                    api.getComments(transformer.fromUni(form).copy(page = page)).map { it.comments.map(transformer::toUni) }
+                }
+            }.map { if (form.max_depth != null) it.copy(next_page = null, prev_page = null) else it } // Tree fetches ignore page
+        }
+
+        // The comment list has no search term or creator before 1.0
+        return LegacyPaging.paged(form.page_cursor) { page ->
+            val request = transformer.fromUni(form)
+            api.search(
+                Search(
+                    q = searchTerm,
+                    community_id = request.community_id,
+                    community_name = request.community_name,
+                    creator_id = form.creator_id,
+                    type_ = SearchType.Comments,
+                    sort = SortType.fromUniCommentSort(form.sort),
+                    listing_type = request.type_,
+                    page = page,
+                    limit = request.limit,
+                ),
+            ).map { it.comments.map(transformer::toUni) }
+        }
+    }
 
     /**
      * Delete a comment.
