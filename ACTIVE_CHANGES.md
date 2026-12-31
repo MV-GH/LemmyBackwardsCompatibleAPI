@@ -33,7 +33,7 @@ Should now use the dedicated avatar/icon/banner upload/delete endpoints.
 
 - On v1, the cursor comes from the server.
 - On pre-v1, the wrapper returns synthetic cursors that map to `page` internally. `next_page` is set whenever the returned page is not empty, so the end of a list costs one extra empty request.
-- `getPosts` on 0.19 uses the server's own cursor, so it has a `next_page` but no `prev_page`.
+- `getPosts` on 0.19 uses the server's own cursor, so it has a `next_page` but no `prev_page`. With a `search_term` or `creator_id` it uses synthetic cursors.
 - Treat cursors as opaque and only reuse them on the instance (and version) that returned them. Passing an unknown cursor to a pre-v1 instance fails with `LemmyBadRequestException(400, "invalid_page_cursor")`.
 - Page-based pagination on pre-v1 can still return duplicates or skip items when new content arrives between requests.
 

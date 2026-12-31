@@ -15,9 +15,9 @@ data class GetPosts(
     val time_range_seconds: Long? = null,
     val community_id: CommunityId? = null,
     val community_name: String? = null,
-    /** Added in 1.0.0 */
+    /** Before 1.0, this goes through the `search` endpoint, with the same limitations as [search_term]. */
     val creator_id: PersonId? = null,
-    /** Added in 1.0.0 */
+    /** Added in 1.0.0, not supported before. */
     val creator_username: String? = null,
     /** Added in 1.0.0 */
     val multi_community_id: MultiCommunityId? = null,
@@ -34,7 +34,10 @@ data class GetPosts(
     val mark_as_read: Boolean? = null,
     /** Added in 1.0.0 */
     val no_comments_only: Boolean? = null,
-    /** Added in 1.0.0 */
+    /**
+     * Before 1.0, this goes through the `search` endpoint, and [show_hidden], [show_read], [show_nsfw], [search_title_only] and
+     * [search_url_only] have no effect.
+     */
     val search_term: String? = null,
     /** Added in 1.0.0 */
     val search_title_only: Boolean? = null,

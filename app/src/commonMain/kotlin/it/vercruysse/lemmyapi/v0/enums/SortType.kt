@@ -1,6 +1,7 @@
 package it.vercruysse.lemmyapi.v0.enums
 
 import kotlinx.serialization.Serializable
+import it.vercruysse.lemmyapi.enums.CommentSortType as UniCommentSortType
 import it.vercruysse.lemmyapi.enums.CommunitySortType as UniCommunitySortType
 import it.vercruysse.lemmyapi.enums.SortType as UniSortType
 
@@ -76,6 +77,17 @@ internal enum class SortType {
             }
 
         fun fromUni(uni: UniSortType): SortType = fromUniNullable(uni) ?: error("No v0 mapping for $uni")
+
+        /** Pre 1.0 the search endpoint also sorts comments with the post sort, returns the one that orders comments the same way. */
+        fun fromUniCommentSort(uni: UniCommentSortType?): SortType? =
+            when (uni) {
+                null -> null
+                UniCommentSortType.Hot -> Hot
+                UniCommentSortType.Top -> TopAll
+                UniCommentSortType.New -> New
+                UniCommentSortType.Old -> Old
+                UniCommentSortType.Controversial -> Controversial
+            }
 
         /** Pre 1.0 communities are sorted with the post sort, returns the one that orders communities the same way. */
         fun fromUniCommunitySort(uni: UniCommunitySortType?): SortType? =
